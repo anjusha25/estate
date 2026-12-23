@@ -71,10 +71,12 @@ class Division01MarketplaceTests(TestCase):
             account_status=AccountStatus.ACTIVE,
             customer_classifications=["buyer"],
         )
-        self.category = PropertyCategory.objects.create(
-            name="Villa",
+        self.category, _ = PropertyCategory.objects.get_or_create(
             slug="villa",
-            category_group=PropertyCategoryGroup.RESIDENTIAL,
+            defaults={
+                "name": "Villa",
+                "category_group": PropertyCategoryGroup.RESIDENTIAL,
+            },
         )
 
     def _client_for(self, user: User) -> APIClient:

@@ -510,7 +510,7 @@ export function Division04RentalsPage() {
 
           <CardContent className="space-y-4">
             {loading ? (
-              <LoadingIndicator label="Loading rental properties from MySQL..." />
+              <LoadingIndicator label="Loading rental properties..." />
             ) : error ? (
               <ErrorState title="Unable to Load Rentals" description={error} />
             ) : pager.paginatedItems.length === 0 ? (

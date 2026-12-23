@@ -5,7 +5,9 @@ All sensitive values are loaded from environment variables via python-dotenv.
 
 from datetime import timedelta
 import os
+import sys
 from pathlib import Path
+import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -79,21 +81,76 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# MySQL Database Configuration (environment-driven)
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": os.getenv("MYSQL_DATABASE", "keystone_real_estate"),
-        "USER": os.getenv("MYSQL_USER", "root"),
-        "PASSWORD": os.getenv("MYSQL_PASSWORD", ""),
-        "HOST": os.getenv("MYSQL_HOST", "127.0.0.1"),
-        "PORT": os.getenv("MYSQL_PORT", "3306"),
-        "OPTIONS": {
-            "charset": "utf8mb4",
-            "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
-        },
+# Supabase PostgreSQL Database Configuration (environment-driven)
+# Supports either DATABASE_URL (recommended for Supabase pooler / direct URI)
+# or individual SUPABASE_DB_* / POSTGRES_* variables.
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+USE_SQLITE_FOR_TESTS = os.getenv("TEST_USE_SQLITE", "False").lower() in ("true", "1", "yes")
+RUNNING_TESTS = "test" in sys.argv
+
+if RUNNING_TESTS and USE_SQLITE_FOR_TESTS:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "test_db.sqlite3",
+        }
     }
-}
+elif DATABASE_URL:
+    use_pooler = os.getenv("SUPABASE_DB_USE_POOLER", "True").lower() in ("true", "1", "yes")
+    db_config = dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=0 if use_pooler else int(os.getenv("DB_CONN_MAX_AGE", "600")),
+        ssl_require=os.getenv("SUPABASE_DB_SSLMODE", "require") != "disable",
+    )
+    if use_pooler:
+        # Required for Supabase Supavisor transaction mode (port 6543)
+        db_config["DISABLE_SERVER_SIDE_CURSORS"] = True
+    DATABASES = {"default": db_config}
+else:
+    db_host = os.getenv("SUPABASE_DB_HOST", os.getenv("POSTGRES_HOST", "127.0.0.1"))
+    db_port = os.getenv("SUPABASE_DB_PORT", os.getenv("POSTGRES_PORT", "5432"))
+    db_sslmode = os.getenv(
+        "SUPABASE_DB_SSLMODE",
+        "disable" if db_host in ("localhost", "127.0.0.1") else "require",
+    )
+    use_pooler = str(db_port) == "6543" or os.getenv("SUPABASE_DB_USE_POOLER", "False").lower() in (
+        "true",
+        "1",
+        "yes",
+    )
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("SUPABASE_DB_NAME", os.getenv("POSTGRES_DB", "postgres")),
+            "USER": os.getenv("SUPABASE_DB_USER", os.getenv("POSTGRES_USER", "postgres")),
+            "PASSWORD": os.getenv("SUPABASE_DB_PASSWORD", os.getenv("POSTGRES_PASSWORD", "")),
+            "HOST": db_host,
+            "PORT": db_port,
+            "CONN_MAX_AGE": 0 if use_pooler else int(os.getenv("DB_CONN_MAX_AGE", "600")),
+            "DISABLE_SERVER_SIDE_CURSORS": use_pooler,
+            "OPTIONS": {
+                "sslmode": db_sslmode,
+            },
+        }
+    }
+
+# Supabase Project & Storage Configuration (server-side only; never expose service role key)
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip()
+SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "").strip()
+SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+SUPABASE_STORAGE_BUCKET = os.getenv("SUPABASE_STORAGE_BUCKET", "keystone-media").strip()
+SUPABASE_STORAGE_PUBLIC = os.getenv("SUPABASE_STORAGE_PUBLIC", "False").lower() in (
+    "true",
+    "1",
+    "yes",
+)
+SUPABASE_SIGNED_URL_EXPIRY = int(os.getenv("SUPABASE_SIGNED_URL_EXPIRY", "3600"))
+USE_SUPABASE_STORAGE = (
+    os.getenv("USE_SUPABASE_STORAGE", "False").lower() in ("true", "1", "yes")
+    and bool(SUPABASE_URL)
+    and bool(SUPABASE_SERVICE_ROLE_KEY)
+    and not RUNNING_TESTS
+)
 
 # Custom User Model configured prior to initial migrations
 AUTH_USER_MODEL = "accounts.User"
@@ -115,6 +172,19 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+STORAGES = {
+    "default": {
+        "BACKEND": (
+            "apps.core.storage.SupabaseStorage"
+            if USE_SUPABASE_STORAGE
+            else "django.core.files.storage.FileSystemStorage"
+        ),
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

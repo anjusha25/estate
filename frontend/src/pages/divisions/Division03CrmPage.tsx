@@ -435,7 +435,7 @@ export function Division03CrmPage() {
       }
     >
       {loading ? (
-        <LoadingIndicator label="Loading CRM records from MySQL..." />
+        <LoadingIndicator label="Loading CRM records..." />
       ) : error ? (
         <ErrorState title="CRM Unavailable" description={error} />
       ) : activeTab === 'enquiries' ? (

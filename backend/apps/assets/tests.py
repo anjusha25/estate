@@ -191,8 +191,9 @@ class Division02AssetsTests(TestCase):
         report = admin_client.get("/api/v1/assets/reports/")
         self.assertEqual(report.status_code, 200)
         self.assertEqual(report.data["currency"], "INR")
-        self.assertEqual(str(report.data["maintenance_expenses"]["paid_total"]), "4500.00")
-        self.assertEqual(str(report.data["maintenance_expenses"]["pending_total"]), "3000.00")
+        from decimal import Decimal
+        self.assertEqual(Decimal(str(report.data["maintenance_expenses"]["paid_total"])), Decimal("4500.00"))
+        self.assertEqual(Decimal(str(report.data["maintenance_expenses"]["pending_total"])), Decimal("3000.00"))
         self.assertIn("by_category_group", report.data)
         self.assertIn("by_city", report.data)
         self.assertIn("by_status", report.data)

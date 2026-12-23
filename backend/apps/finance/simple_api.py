@@ -253,7 +253,7 @@ class SimpleExpenseDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 class SimpleFinanceDashboardView(APIView):
     """
-    Consolidated real-time Finance Dashboard computed directly from MySQL records.
+    Consolidated real-time Finance Dashboard computed directly from PostgreSQL records.
     """
 
     required_division = "07"

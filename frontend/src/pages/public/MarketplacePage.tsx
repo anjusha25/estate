@@ -38,7 +38,7 @@ interface PublicListing {
 }
 
 /**
- * Public Available Properties page — connected live to MySQL-backed Django APIs.
+ * Public Available Properties page — connected live to PostgreSQL-backed Django APIs.
  * Displays ONLY verified, approved, actively published properties.
  * Never exposes internal documents, verification notes, rejection reasons, or approval comments.
  */

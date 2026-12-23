@@ -1,6 +1,6 @@
 # Keystone Real Estate Management Platform
 
-A full-stack, single-company Real Estate Management Platform built with **Django REST Framework**, **MySQL 8.0**, and **React + TypeScript + Vite**, covering all **11 operational business divisions** with unified JWT authentication, granular role-based access control (RBAC), double-entry accounting, and standardized **Indian Rupee (₹ / INR)** currency formatting.
+A full-stack, single-company Real Estate Management Platform built with **Django REST Framework**, **Supabase (PostgreSQL 15+ & Storage)**, and **React + TypeScript + Vite**, covering all **11 operational business divisions** with unified JWT authentication, granular role-based access control (RBAC), double-entry accounting, and standardized **Indian Rupee (₹ / INR)** currency formatting.
 
 ---
 
@@ -32,7 +32,7 @@ A full-stack, single-company Real Estate Management Platform built with **Django
 
 ## B. Technology Stack
 
-- **Backend:** Python 3.12, Django 5.1, Django REST Framework, SimpleJWT (with token blacklisting), `django-filter`, `django-cors-headers`, `drf-spectacular` (OpenAPI 3.0), PyMySQL, MySQL 8.0.
+- **Backend:** Python 3.12+, Django, Django REST Framework, SimpleJWT (with token blacklisting), `django-filter`, `django-cors-headers`, `drf-spectacular` (OpenAPI 3.0), `psycopg` (PostgreSQL), `dj-database-url`, `supabase` (Supabase Storage).
 - **Frontend:** React 19, TypeScript 5.8, Vite 6, Tailwind CSS v4, Redux Toolkit, React Router v7, Axios, Radix UI, Lucide React, Recharts, Vitest.
 
 ---
@@ -83,17 +83,18 @@ A full-stack, single-company Real Estate Management Platform built with **Django
 
 - **Python** 3.12+
 - **Node.js** 20+ and **npm** 10+
-- **MySQL Server** 8.0+
+- **Supabase** project (PostgreSQL 15+ & Supabase Storage) or local **PostgreSQL 15+**
 
 ---
 
-## E. Database Setup
+## E. Database & Supabase Setup
 
-1. Start MySQL 8.0 and create the database:
-   ```sql
-   CREATE DATABASE keystone_real_estate CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
-2. Copy `backend/.env.example` to `backend/.env` and set your local MySQL credentials, `DJANGO_SECRET_KEY`, and `DJANGO_DEBUG=True`.
+1. Create a Supabase project (or start a local PostgreSQL 15+ instance).
+2. Copy `backend/.env.example` to `backend/.env` and configure:
+   - `DATABASE_URL` (Supabase Postgres URI, port `6543` for Supavisor transaction pooler or `5432` for direct migrations)
+   - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server-side only)
+   - `USE_SUPABASE_STORAGE=True` (or `False` to use local `MEDIA_ROOT` in development)
+3. See [backend/SUPABASE_MIGRATION_GUIDE.md](backend/SUPABASE_MIGRATION_GUIDE.md) for RLS setup, storage bucket initialization, and MySQL-to-PostgreSQL data migration.
 
 ---
 
@@ -109,7 +110,7 @@ python manage.py check
 python manage.py runserver 8000
 ```
 
-Run backend tests:
+Run backend tests (against PostgreSQL, or with `TEST_USE_SQLITE=True` for offline runs):
 
 ```powershell
 python manage.py test

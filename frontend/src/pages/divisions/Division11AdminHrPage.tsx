@@ -348,7 +348,7 @@ export function Division11AdminHrPage() {
           </CardHeader>
           <CardContent>
             {loading ? (
-              <LoadingIndicator label="Loading employees from MySQL..." />
+              <LoadingIndicator label="Loading employees..." />
             ) : employees.length === 0 ? (
               <EmptyState
                 title="No Employees Found"

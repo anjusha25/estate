@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 
 
 class HealthCheckView(APIView):
-    """Public foundation health endpoint verifying Django & MySQL connectivity."""
+    """Public foundation health endpoint verifying Django & PostgreSQL connectivity."""
 
     permission_classes = [AllowAny]
 
@@ -24,6 +24,7 @@ class HealthCheckView(APIView):
             "service": "keystone-real-estate-backend",
             "status": "ok" if db_ok else "degraded",
             "database": "connected" if db_ok else "unavailable",
+            "database_engine": connection.vendor,
         }
         if db_error:
             payload["database_error"] = db_error

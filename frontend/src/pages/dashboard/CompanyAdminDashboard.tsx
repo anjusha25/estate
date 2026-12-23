@@ -100,7 +100,7 @@ export function CompanyAdminDashboard() {
   }, []);
 
   if (loading) {
-    return <LoadingIndicator label="Loading live company dashboard from MySQL..." />;
+    return <LoadingIndicator label="Loading live company dashboard..." />;
   }
 
   if (error) {

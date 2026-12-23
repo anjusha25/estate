@@ -1,7 +1,13 @@
+from unittest.mock import MagicMock
+
 from django.core.exceptions import ValidationError
+from django.core.files.base import ContentFile
 from django.db import IntegrityError
 from django.test import TestCase
 from rest_framework.test import APIClient
+
+from apps.core.rls import rls_atomic_context
+from apps.core.storage import SupabaseStorage
 
 from apps.accounts.models import (
     AccountStatus,
@@ -190,3 +196,42 @@ class SingleCompanyUserArchitectureTests(TestCase):
                 subsection_code="04.1",
                 can_view=True,
             )
+
+
+class SupabaseStorageAndRlsTests(TestCase):
+    def test_supabase_storage_save_open_url_delete(self):
+        storage = SupabaseStorage(bucket_name="keystone-media", public=False, signed_url_expiry=600)
+        mock_bucket = MagicMock()
+        mock_bucket.upload.return_value = {"Key": "listings/doc.pdf"}
+        mock_bucket.download.return_value = b"%PDF-1.4 test"
+        mock_bucket.create_signed_url.return_value = {"signedURL": "https://example.supabase.co/signed/doc.pdf"}
+        mock_bucket.list.return_value = [{"name": "doc.pdf", "metadata": {"size": 13}}]
+
+        mock_client = MagicMock()
+        mock_client.storage.from_.return_value = mock_bucket
+        storage._client = mock_client
+
+        saved_name = storage._save(r"listings\doc.pdf", ContentFile(b"%PDF-1.4 test"))
+        self.assertEqual(saved_name, "listings/doc.pdf")
+        mock_bucket.upload.assert_called_once()
+
+        opened = storage._open("listings/doc.pdf")
+        self.assertEqual(opened.read(), b"%PDF-1.4 test")
+        self.assertEqual(storage.url("listings/doc.pdf"), "https://example.supabase.co/signed/doc.pdf")
+        self.assertTrue(storage.exists("listings/doc.pdf"))
+        self.assertEqual(storage.size("listings/doc.pdf"), 13)
+
+        storage.delete("listings/doc.pdf")
+        mock_bucket.remove.assert_called_once_with(["listings/doc.pdf"])
+
+    def test_rls_atomic_context_noop_on_non_postgres(self):
+        user = User.objects.create_user(
+            email="rls@keystone.local",
+            username="rls_user",
+            password="StrongTestPassword!123",
+            first_name="RLS",
+            user_category=UserCategory.CUSTOMER_OWNER,
+        )
+        with rls_atomic_context(user):
+            self.assertEqual(user.username, "rls_user")
+

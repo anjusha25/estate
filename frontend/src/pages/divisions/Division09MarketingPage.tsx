@@ -382,7 +382,7 @@ export function Division09MarketingPage() {
       }
     >
       {error && <ErrorState title="Marketing API Error" description={error} />}
-      {loading ? <LoadingIndicator label="Loading Marketing records from MySQL..." /> : null}
+      {loading ? <LoadingIndicator label="Loading Marketing records..." /> : null}
 
       {/* SECTION 1: CAMPAIGNS & ADVERTISEMENTS */}
       {!loading && activeTab === 'campaigns' && (

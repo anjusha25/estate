@@ -616,7 +616,7 @@ export function Division02AssetsPage() {
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <CardTitle className="text-base">Portfolio Report Summary (Live MySQL Aggregates)</CardTitle>
+                  <CardTitle className="text-base">Portfolio Report Summary (Live Database Aggregates)</CardTitle>
                   <CardDescription>Filtered by active Property Type, Status, and City selections below.</CardDescription>
                 </div>
                 <Button size="sm" variant="outline" onClick={() => void handleExportCsv()}>
@@ -728,7 +728,7 @@ export function Division02AssetsPage() {
 
           <CardContent className="space-y-4">
             {loading ? (
-              <LoadingIndicator label="Loading Property Portfolio from MySQL..." />
+              <LoadingIndicator label="Loading Property Portfolio..." />
             ) : error ? (
               <ErrorState title="Portfolio Unavailable" description={error} />
             ) : paginatedItems.length === 0 ? (

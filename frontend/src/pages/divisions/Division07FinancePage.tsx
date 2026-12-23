@@ -573,7 +573,7 @@ export function Division07FinancePage() {
     >
       {error && <ErrorState title="Finance API Error" description={error} />}
       {loading && !dashboard ? (
-        <LoadingIndicator label="Loading live Finance records from MySQL..." />
+        <LoadingIndicator label="Loading live Finance records..." />
       ) : null}
 
       {/* SECTION 1: FINANCE DASHBOARD */}

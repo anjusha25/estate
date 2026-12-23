@@ -626,7 +626,7 @@ export function Division01MarketplacePage() {
       {activeTab === 'listings' && (
         <div className="space-y-5">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <KpiCard label="Total Listings" value={counts.total} sublabel="MySQL records" />
+            <KpiCard label="Total Listings" value={counts.total} sublabel="Database records" />
             <KpiCard label="Pending Verification" value={counts.pendingVer} sublabel="Awaiting check" />
             <KpiCard label="Verified" value={counts.verified} sublabel="Ready for approval" />
             <KpiCard label="Published Live" value={counts.published} sublabel="Visible publicly" />
@@ -695,7 +695,7 @@ export function Division01MarketplacePage() {
 
             <CardContent className="space-y-4">
               {loading ? (
-                <LoadingIndicator label="Loading property listings from MySQL..." />
+                <LoadingIndicator label="Loading property listings..." />
               ) : error ? (
                 <ErrorState title="Unable to Load Listings" description={error} />
               ) : paginatedItems.length === 0 ? (
