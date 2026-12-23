@@ -118,24 +118,42 @@ python manage.py test
 
 ---
 
-## G. Frontend Setup
+## G. Frontend & Single-URL Production Setup
 
-1. Copy `frontend/.env.example` to `frontend/.env` and verify `VITE_API_BASE_URL=http://localhost:8000/api/v1`.
-2. Install and run:
+### Development Mode (Vite Proxy + Django)
+1. Ensure `frontend/.env` has `VITE_API_BASE_URL=/api/v1`.
+2. Start Django on port `8000` and Vite on port `5173` (Vite proxies `/api`, `/admin`, and `/media` to Django):
+   ```powershell
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   Run frontend checks:
+   ```powershell
+   npm run lint
+   npm run test
+   npm run build
+   ```
 
-```powershell
-cd frontend
-npm install
-npm run dev
-```
+### Single-URL Production Mode (Django + WhiteNoise + Gunicorn)
+Django serves the compiled React build (`frontend/dist/`) at `/` and all client-side React Router routes, while serving `/api/v1/*`, `/admin/`, `/static/`, and `/assets/` under **one domain**:
 
-Production build & tests:
-
-```powershell
-npm run lint
-npm run test
-npm run build
-```
+1. Build the React frontend:
+   ```powershell
+   cd frontend
+   npm run build
+   ```
+2. Collect Django static files:
+   ```powershell
+   cd ../backend
+   .\venv\Scripts\python.exe manage.py collectstatic --noinput
+   ```
+3. Configure `backend/.env` for production (`DJANGO_DEBUG=False`, `DJANGO_ALLOWED_HOSTS=yourdomain.com`, `CSRF_TRUSTED_ORIGINS=https://yourdomain.com`).
+4. Start the production WSGI server (Linux/Docker):
+   ```bash
+   gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120
+   ```
+   *(On Windows local testing, you can also verify the single-URL build at `http://127.0.0.1:8000/`.)*
 
 ---
 

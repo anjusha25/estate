@@ -235,3 +235,56 @@ class SupabaseStorageAndRlsTests(TestCase):
         with rls_atomic_context(user):
             self.assertEqual(user.username, "rls_user")
 
+
+class SingleUrlDeploymentTests(TestCase):
+    def test_root_and_spa_nested_routes_serve_react_index(self):
+        from django.conf import settings
+        from django.test import Client
+
+        index_path = settings.FRONTEND_DIST_DIR / "index.html"
+        if not index_path.exists():
+            self.skipTest("frontend/dist/index.html not built yet")
+
+        client = Client(HTTP_HOST="localhost")
+        for route in ("/", "/dashboard", "/marketplace", "/assets", "/crm", "/rentals", "/finance", "/marketing", "/administration"):
+            res = client.get(route)
+            self.assertEqual(res.status_code, 200, f"Route {route} failed")
+            body = b"".join(res.streaming_content) if res.streaming else res.content
+            self.assertIn(b'id="root"', body, f"Route {route} did not serve React index.html")
+
+    def test_vite_assets_served_via_whitenoise(self):
+        from django.conf import settings
+        from django.test import Client
+
+        assets_dir = settings.FRONTEND_DIST_DIR / "assets"
+        if not assets_dir.exists():
+            self.skipTest("frontend/dist/assets not built yet")
+        js_files = list(assets_dir.glob("*.js"))
+        self.assertTrue(js_files, "Expected at least one JS bundle in frontend/dist/assets")
+
+        client = Client(HTTP_HOST="localhost")
+        res = client.get(f"/assets/{js_files[0].name}")
+        self.assertEqual(res.status_code, 200)
+
+    def test_unknown_api_routes_return_json_404_not_index_html(self):
+        from django.test import Client
+
+        client = Client(HTTP_HOST="localhost")
+        for bad_api in ("/api/v1/nonexistent-endpoint/", "/api/unknown/"):
+            res = client.get(bad_api)
+            self.assertEqual(res.status_code, 404)
+            self.assertEqual(res["Content-Type"].split(";")[0], "application/json")
+            self.assertEqual(res.json()["code"], "NOT_FOUND")
+
+    def test_admin_and_health_routes_not_swallowed_by_spa(self):
+        from django.test import Client
+
+        client = Client(HTTP_HOST="localhost")
+        admin_res = client.get("/admin/login/")
+        self.assertEqual(admin_res.status_code, 200)
+        self.assertIn(b"Django administration", admin_res.content)
+
+        health_res = client.get("/api/v1/health/")
+        self.assertEqual(health_res.status_code, 200)
+        self.assertEqual(health_res.json()["database"], "connected")
+
