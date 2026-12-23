@@ -1,0 +1,41 @@
+from django.urls import path
+
+from apps.marketplace.views import (
+    FeaturedPromotionDetailView,
+    FeaturedPromotionListCreateView,
+    ListingHistoryView,
+    ListingPerformanceView,
+    ListingReviewActionView,
+    ListingVerifyActionView,
+    PropertyCategoryDetailView,
+    PropertyCategoryListCreateView,
+    PropertyDocumentUploadView,
+    PropertyEnquiryListCreateView,
+    PropertyFavouriteDeleteView,
+    PropertyFavouriteListCreateView,
+    PropertyImageUploadView,
+    PropertyListingDetailView,
+    PropertyListingListCreateView,
+    PropertyVisitRequestDetailView,
+    PropertyVisitRequestListCreateView,
+)
+
+urlpatterns = [
+    path("categories/", PropertyCategoryListCreateView.as_view(), name="marketplace-categories"),
+    path("categories/<int:pk>/", PropertyCategoryDetailView.as_view(), name="marketplace-category-detail"),
+    path("properties/", PropertyListingListCreateView.as_view(), name="marketplace-properties"),
+    path("properties/<int:pk>/", PropertyListingDetailView.as_view(), name="marketplace-property-detail"),
+    path("properties/<int:pk>/images/", PropertyImageUploadView.as_view(), name="marketplace-property-images"),
+    path("properties/<int:pk>/documents/", PropertyDocumentUploadView.as_view(), name="marketplace-property-documents"),
+    path("properties/<int:pk>/verify/", ListingVerifyActionView.as_view(), name="marketplace-property-verify"),
+    path("properties/<int:pk>/review/", ListingReviewActionView.as_view(), name="marketplace-property-review"),
+    path("properties/<int:pk>/history/", ListingHistoryView.as_view(), name="marketplace-property-history"),
+    path("featured/", FeaturedPromotionListCreateView.as_view(), name="marketplace-featured"),
+    path("featured/<int:pk>/", FeaturedPromotionDetailView.as_view(), name="marketplace-featured-detail"),
+    path("enquiries/", PropertyEnquiryListCreateView.as_view(), name="marketplace-enquiries"),
+    path("visits/", PropertyVisitRequestListCreateView.as_view(), name="marketplace-visits"),
+    path("visits/<int:pk>/", PropertyVisitRequestDetailView.as_view(), name="marketplace-visit-detail"),
+    path("favourites/", PropertyFavouriteListCreateView.as_view(), name="marketplace-favourites"),
+    path("favourites/<int:pk>/", PropertyFavouriteDeleteView.as_view(), name="marketplace-favourite-delete"),
+    path("performance/", ListingPerformanceView.as_view(), name="marketplace-performance"),
+]
